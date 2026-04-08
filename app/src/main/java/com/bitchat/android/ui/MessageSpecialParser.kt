@@ -14,10 +14,10 @@ object MessageSpecialParser {
     data class GeohashMatch(val start: Int, val endExclusive: Int, val geohash: String)
     data class UrlMatch(val start: Int, val endExclusive: Int, val url: String)
 
-    private val nowherePattern = Regex("(?:https?://)?(?:www\\.)?nowhr\\.xyz/s#.+", RegexOption.IGNORE_CASE)
+    private val nowherePattern = Regex("(?:https?://)?(?:www\\.)?[A-Za-z0-9-]+\\.[A-Za-z]{2,}(?:\\.[A-Za-z]{2,})?/s#.+", RegexOption.IGNORE_CASE)
 
     /**
-     * Returns true if [url] is a Nowhere link (nowhr.xyz/s#...).
+     * Returns true if [url] is a Nowhere link (any domain followed by /s#fragment).
      */
     fun isNowhereLink(url: String): Boolean = nowherePattern.matches(url)
 

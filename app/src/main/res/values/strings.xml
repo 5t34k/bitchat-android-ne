@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">bitchat</string>
+    <string name="app_name">bitchat-ne</string>
     <string name="permission_bluetooth_rationale">Bluetooth permission is required for peer-to-peer messaging without internet.</string>
     <string name="permission_location_rationale">Location permission is required to discover nearby devices via Bluetooth.</string>
     <string name="permission_notification_rationale">Notification permission is required to alert you of new messages.</string>
@@ -109,6 +109,8 @@
   <string name="about_offline_mesh_desc">Communicate directly via Bluetooth LE without internet or servers. Messages relay through nearby devices to extend range.</string>
   <string name="about_online_geohash_title">Online Geohash Channels</string>
   <string name="about_online_geohash_desc">Connect with people in your area using geohash-based channels. Extend the mesh using public internet relays.</string>
+  <string name="about_nowhere_title">Nowhere Sites</string>
+  <string name="about_nowhere_desc">View self contained web pages shared in chat. All content is encoded in the link itself, no server needed.</string>
   <string name="about_e2e_title">End-to-End Encryption</string>
   <string name="about_e2e_desc">Private messages are encrypted. Channel messages are public.</string>
   <string name="about_appearance">appearance</string>

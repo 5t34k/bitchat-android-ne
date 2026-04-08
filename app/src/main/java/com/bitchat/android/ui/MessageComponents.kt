@@ -429,6 +429,22 @@ fun MessageItem(
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             return@detectTapGestures
                         }
+                        // Nowhere link open (local renderer)
+                        val nowhereAnnotations = annotatedText.getStringAnnotations(
+                            tag = "nowhere_click",
+                            start = offset,
+                            end = offset
+                        )
+                        if (nowhereAnnotations.isNotEmpty()) {
+                            val fragment = nowhereAnnotations.first().item
+                            try {
+                                val intent = Intent(context, NowhrViewerActivity::class.java)
+                                intent.putExtra("fragment", fragment)
+                                context.startActivity(intent)
+                            } catch (_: Exception) { }
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            return@detectTapGestures
+                        }
                         // URL open (all messages)
                         val urlAnnotations = annotatedText.getStringAnnotations(
                             tag = "url_click",

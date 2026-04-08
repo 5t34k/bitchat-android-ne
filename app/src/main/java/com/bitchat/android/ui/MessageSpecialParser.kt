@@ -14,6 +14,21 @@ object MessageSpecialParser {
     data class GeohashMatch(val start: Int, val endExclusive: Int, val geohash: String)
     data class UrlMatch(val start: Int, val endExclusive: Int, val url: String)
 
+    private val nowherePattern = Regex("(?:https?://)?(?:www\\.)?nowhr\\.xyz/s#.+", RegexOption.IGNORE_CASE)
+
+    /**
+     * Returns true if [url] is a Nowhere link (nowhr.xyz/s#...).
+     */
+    fun isNowhereLink(url: String): Boolean = nowherePattern.matches(url)
+
+    /**
+     * Extracts the fragment (everything after /s#) from a Nowhere URL.
+     */
+    fun getNowhereFragment(url: String): String? {
+        val idx = url.indexOf("/s#")
+        return if (idx >= 0) url.substring(idx + 3) else null
+    }
+
     /**
      * Finds standalone geohashes within [text]. A match is returned only when
      * the '#' token is not part of another word (e.g., not in '@anon#9qk2').

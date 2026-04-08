@@ -1,3 +1,49 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/wordmark-dark.svg">
+  <img alt="bitchat-ne" src=".github/wordmark-light.svg" width="500">
+</picture>
+
+# bitchat-ne (Nowhere Edition)
+
+A fork of [bitchat-android](https://github.com/permissionlesstech/bitchat-android) that adds an integrated [Nowhere](https://hostednowhere.com) content viewer — enabling offline, serverless content sharing over the Bluetooth mesh.
+
+## Why?
+
+During internet shutdowns, bitchat's mesh network keeps messages flowing — but any URL someone shares is a dead link. There is no server to reach.
+
+[Nowhere](https://hostednowhere.com) is a protocol that encodes entire websites into the URL itself. The content lives in the fragment (the part after `#`), which by HTTP specification is never sent to a server. The link is not a pointer to the content — the link *is* the content. No server is ever contacted, no hosting is required, and no one can take it down.
+
+Bitchat NE combines the two: mesh messaging that works without internet, and content that doesn't need a server. The result is a complete offline information system.
+
+## What you can share
+
+Nowhere encodes eight types of site into a URL. Five of them are purely static — they need no internet at all, making them a natural fit for the mesh:
+
+- **Event** — a full event page with details, schedule, and location
+- **Message** — a formatted message or announcement
+- **Drop** — a document release, shareable as a link or QR code
+- **Art** — an artwork with image and description
+- **Fundraiser** — a campaign page with goals and details
+
+Someone creates a Nowhere site, shares the link in a bitchat channel, and anyone on the mesh can open it — fully rendered, fully offline, no internet at any point.
+
+## What's changed from upstream
+
+- **Link detection**: Nowhere URLs in chat messages are rendered as tappable links
+- **Built-in viewer**: An integrated WebView-based renderer decodes and displays Nowhere content locally
+- **Bundled assets**: The Nowhere renderer ships with the app — no network fetch needed
+- All other bitchat functionality is unchanged and fully compatible with upstream
+
+## License
+
+The bitchat code is licensed under [GPL-3.0](LICENSE.md) per upstream. The Nowhere renderer bundled in `assets/nowhere/` is licensed under [AGPL-3.0](app/src/main/assets/nowhere/LICENSE).
+
+---
+
+*Everything below is the original bitchat-android README and still applies to this fork.*
+
+---
+
 <p align="center">
     <img src="https://github.com/user-attachments/assets/188c42f8-d249-4a72-b27a-e2b4f10a00a8" alt="Bitchat Android Logo" width="480">
 </p>
@@ -5,7 +51,7 @@
 > [!WARNING]
 > This software has not received external security review and may contain vulnerabilities and may not necessarily meet its stated security goals. Do not use it for sensitive use cases, and do not rely on its security until it has been reviewed. Work in progress.
 
-# bitchat for Android
+## bitchat for Android
 
 A secure, decentralized, peer-to-peer messaging app that works over Bluetooth mesh networks. No internet required for mesh chats, no servers, no phone numbers - just pure encrypted communication. Bitchat also supports geohash channels, which use an internet connection to connect you with others in your geographic area.
 

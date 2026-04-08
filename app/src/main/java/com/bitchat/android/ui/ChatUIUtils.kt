@@ -510,6 +510,7 @@ private fun appendIOSFormattedContent(
                     )
                     builder.pop()
                 } else if (type == "url") {
+                    val isNowhere = MessageSpecialParser.isNowhereLink(matchText)
                     // Style URL in blue, underlined, and add click annotation with the raw text
                     builder.pushStyle(SpanStyle(
                         color = Color(0xFF007AFF),
@@ -520,12 +521,21 @@ private fun appendIOSFormattedContent(
                     val start = builder.length
                     builder.append(matchText)
                     val end = builder.length
-                    builder.addStringAnnotation(
-                        tag = "url_click",
-                        annotation = matchText,
-                        start = start,
-                        end = end
-                    )
+                    if (isNowhere) {
+                        builder.addStringAnnotation(
+                            tag = "nowhere_click",
+                            annotation = MessageSpecialParser.getNowhereFragment(matchText) ?: matchText,
+                            start = start,
+                            end = end
+                        )
+                    } else {
+                        builder.addStringAnnotation(
+                            tag = "url_click",
+                            annotation = matchText,
+                            start = start,
+                            end = end
+                        )
+                    }
                     builder.pop()
                 } else {
                     // Fallback: treat as normal text

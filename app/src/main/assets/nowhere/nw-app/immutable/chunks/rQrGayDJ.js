@@ -1,0 +1,1 @@
+const t=4e3;function r(e){return e.replace(/<!--[\s\S]*?-->/g,"").replace(/<\?xml[^>]*\?>/g,"").replace(/<title[^>]*>[\s\S]*?<\/title>/gi,"").replace(/<desc[^>]*>[\s\S]*?<\/desc>/gi,"").replace(/>\s+</g,"><").trim()}function i(e){return e.trimStart().startsWith("<")}export{t as S,i,r as m};

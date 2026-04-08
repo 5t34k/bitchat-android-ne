@@ -10,7 +10,7 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.bitchat.droid"
+        applicationId = "com.bitchat.droid.ne"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 33
@@ -73,6 +73,11 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    androidResources {
+        // Prevent AAPT from compressing Nowhere renderer assets — WebViewAssetLoader
+        // cannot read compressed assets via AssetManager.open()
+        noCompress += listOf("js", "css", "html", "json", "wasm", "svg", "webmanifest")
     }
     packaging {
         resources {
@@ -144,6 +149,9 @@ dependencies {
     
     // EXIF orientation handling for images
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+
+    // WebView asset loading (serves local files via https:// to avoid CORS issues with ES modules)
+    implementation("androidx.webkit:webkit:1.12.1")
     
     // Testing
     testImplementation(libs.bundles.testing)

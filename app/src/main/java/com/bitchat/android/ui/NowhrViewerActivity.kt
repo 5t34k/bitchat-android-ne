@@ -31,6 +31,49 @@ class NowhrViewerActivity : OrientationAwareActivity() {
 
     companion object {
         const val EXTRA_FRAGMENT = "fragment"
+        private const val ASSET_BASE = "https://appassets.androidplatform.net/assets/nowhere/"
+
+        /**
+         * Bootstrap page that runs once before navigating to s.html.
+         *
+         * Earlier builds of the bundled Nowhere renderer registered a service worker
+         * with a cache-first strategy. Android WebView preserves service worker state
+         * across APK reinstalls, so a previously-installed SW would keep serving stale
+         * JS bundles after we ship a new Nowhere build — breaking v2 link decoding.
+         *
+         * Running at the asset origin, this page clears the CacheStorage (which the
+         * SW reads) and unregisters any lingering SWs, then forwards to s.html with
+         * the original fragment intact. New builds no longer register an SW at all,
+         * but this shim keeps existing installs recoverable.
+         */
+        private fun bootstrapHtml(fragment: String): String {
+            val escaped = fragment
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("<", "\\u003c")
+            return """
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body><script>
+(async function(){
+  try {
+    if ('caches' in self) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch(e) {}
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch(e) {}
+  location.replace('${ASSET_BASE}s.html#' + "$escaped");
+})();
+</script></body></html>
+            """.trimIndent()
+        }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -127,7 +170,13 @@ class NowhrViewerActivity : OrientationAwareActivity() {
                                     }
                                 }
 
-                                loadUrl("https://appassets.androidplatform.net/assets/nowhere/s.html#$fragment")
+                                loadDataWithBaseURL(
+                                    ASSET_BASE,
+                                    bootstrapHtml(fragment),
+                                    "text/html",
+                                    "UTF-8",
+                                    null
+                                )
                             }
                         },
                         modifier = Modifier

@@ -35,12 +35,24 @@ find "$ASSETS_DIR" -type f \( -name "*.html" -o -name "*.js" \) \
     -exec sed -i 's|_app/|nw-app/|g' {} \;
 echo "Replaced _app/ references"
 
-# Update CSP hash in s.html for the modified inline script
+# Strip the service worker registration from s.html and recompute CSP hash.
+# WebViewAssetLoader serves all assets locally, so the SW adds no value — but
+# its cache-first strategy would pin a previous build's JS in WebView storage
+# across reinstalls and prevent v2 decoder updates from ever taking effect.
 if command -v python3 &>/dev/null; then
     NEW_HASH=$(python3 -c "
 import hashlib, base64, re
-with open('$ASSETS_DIR/s.html', 'r') as f:
+path = '$ASSETS_DIR/s.html'
+with open(path, 'r') as f:
     html = f.read()
+html = re.sub(
+    r\"\n\s*if \('serviceWorker' in navigator\) \{[^}]*?\}\);\s*\}\",
+    '',
+    html,
+    flags=re.DOTALL,
+)
+with open(path, 'w') as f:
+    f.write(html)
 match = re.search(r'<script>(.*?)</script>', html, re.DOTALL)
 if match:
     h = hashlib.sha256(match.group(1).encode('utf-8')).digest()
@@ -48,7 +60,7 @@ if match:
 ")
     if [ -n "$NEW_HASH" ]; then
         sed -i "s|'sha256-[A-Za-z0-9+/=]*'|'sha256-$NEW_HASH'|" "$ASSETS_DIR/s.html"
-        echo "Updated CSP hash: sha256-$NEW_HASH"
+        echo "Stripped SW registration, updated CSP hash: sha256-$NEW_HASH"
     fi
 fi
 
